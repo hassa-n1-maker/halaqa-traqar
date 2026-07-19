@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>متابعة الحلقة</title>
+
+<!-- PWA setup -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#B8935F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="الحلقة">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBF7EF;
+    --bg-raised: #FFFFFF;
+    --ink: #1C2B26;
+    --ink-soft: #5B6B62;
+    --gold: #B8935F;
+    --gold-soft: #E8D9BE;
+    --sage: #7A9B85;
+    --sage-bg: #E7EEE8;
+    --brick: #B25C4A;
+    --brick-bg: #F5E6E1;
+    --line: #E4DCC8;
+    --shadow: 0 2px 10px rgba(28,43,38,0.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  .amiri{ font-family:'Amiri', serif; }
+  a{ color:inherit; }
+
+  /* ---------- Header ---------- */
+  header{
+    background:var(--bg-raised);
+    border-bottom:1px solid var(--line);
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    position:sticky; top:0; z-index:20;
+    box-shadow:var(--shadow);
+  }
+  .brand{
+    font-family:'Amiri', serif;
+    font-size:20px;
+    font-weight:700;
+  }
+  nav{ display:flex; gap:6px; }
+  nav button{
+    background:none; border:none; cursor:pointer;
+    font-family:'Tajawal', sans-serif;
+    font-size:14px; font-weight:700;
+    color:var(--ink-soft);
+    padding:8px 14px;
+    border-radius:10px;
+    transition:.15s;
+  }
+  nav button.active{ background:var(--gold-soft); color:var(--ink); }
+  nav button:hover{ background:var(--sage-bg); }
+
+  main{ max-width:760px; margin:0 auto; padding:20px 16px; }
+
+  /* ---------- Cards / generic ---------- */
+  .card{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  .muted{ color:var(--ink-soft); font-size:13px; }
+  .btn{
+    border:none; border-radius:10px; cursor:pointer;
+    font-family:'Tajawal', sans-serif; font-weight:700; font-size:14px;
+    padding:10px 16px;
+    background:var(--gold); color:#fff;
+    transition:.15s;
+  }
+  .btn:hover{ filter:brightness(0.95); }
+  .btn.secondary{ background:var(--sage-bg); color:var(--ink); }
+  .btn.ghost{ background:none; color:var(--ink-soft); border:1px solid var(--line); }
+  .btn.danger{ background:var(--brick-bg); color:var(--brick); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  input[type=text], input[type=date], select, textarea{
+    font-family:'Tajawal', sans-serif;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:14px;
+    background:#fff;
+    color:var(--ink);
+    width:100%;
+  }
+
+  /* ---------- Today header ---------- */
+  .day-badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--gold-soft); color:var(--ink);
+    padding:6px 14px; border-radius:999px;
+    font-weight:700; font-size:13px;
+  }
+  .date-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .date-picker{ display:flex; align-items:center; gap:8px; }
+  .date-picker input{ width:auto; }
+
+  .reminder{
+    background:var(--brick-bg);
+    border:1px solid #e3c3ba;
+    color:var(--brick);
+    border-radius:12px;
+    padding:12px 16px;
+    margin-bottom:16px;
+    font-weight:700;
+    font-size:14px;
+    animation:fadeInUp .4s ease both;
+  }
+  .no-session{
+    text-align:center; padding:40px 20px; color:var(--ink-soft);
+  }
+
+  /* ---------- Topic chips (Thursday) ---------- */
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .chip{
+    border:1px solid var(--line); background:#fff;
+    border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700;
+    cursor:pointer; color:var(--ink-soft);
+  }
+  .chip.selected{ background:var(--sage); color:#fff; border-color:var(--sage); }
+
+  /* ---------- Student roster rows ---------- */
+  .roster-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .roster-head h3{ font-size:15px; }
+  .progress-note{ font-size:13px; color:var(--ink-soft); }
+
+  @keyframes fadeInUp{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes iconPop{
+    0%{ transform:scale(0.4); opacity:0.3; }
+    55%{ transform:scale(1.3); opacity:1; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+
+  .srow{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 4px;
+    border-bottom:1px solid var(--line);
+    animation:fadeInUp .35s ease both;
+  }
+  .srow:last-child{ border-bottom:none; }
+  .srow .name{ flex:1; font-weight:700; font-size:14.5px; }
+  .srow .name .sub{ display:block; font-weight:400; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+
+  .tap{
+    border:1.5px solid var(--line);
+    background:#fff;
+    border-radius:10px;
+    width:38px; height:38px;
+    font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:background .18s, border-color .18s, color .18s;
+    user-select:none;
+    overflow:hidden;
+  }
+  .tap-inner{ display:inline-block; line-height:1; }
+  .tap-inner.pop{ animation:iconPop .3s ease; }
+  .tap.present{ background:var(--sage); border-color:var(--sage); color:#fff; }
+  .tap.absent{ background:var(--brick); border-color:var(--brick); color:#fff; }
+  .tap.perfect{ background:#C9A227; border-color:#C9A227; color:#fff; }
+  .tap.mistakes{ background:#E7A23A; border-color:#E7A23A; color:#fff; }
+  .tap.mistakes-hi{ background:var(--brick); border-color:var(--brick); color:#fff; }
+  .tap.qtap{ font-size:14px; font-weight:800; }
+  .tap.dim{ opacity:.35; cursor:not-allowed; }
+
+  .legend{ display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; font-size:12px; color:var(--ink-soft); }
+  .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .dot{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+
+  /* ---------- Students tab ---------- */
+  .add-row{ display:flex; gap:8px; margin-bottom:14px; }
+  .stu-list{ display:flex; flex-direction:column; }
+  .stu-item{
+    padding:12px 4px; border-bottom:1px solid var(--line);
+    animation:fadeInUp .35s ease both;
+  }
+  .stu-item:last-child{ border-bottom:none; }
+  .stu-top{ display:flex; align-items:center; gap:10px; }
+  .stu-item input[type=text]{ flex:1; border:none; background:none; padding:4px; font-weight:700; font-size:15px; }
+  .stu-item input[type=text]:focus{ background:var(--sage-bg); border-radius:8px; }
+
+  .stat-row{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .stat-pill{
+    flex:1; min-width:90px;
+    border-radius:10px; padding:8px 10px;
+    background:var(--bg);
+    border:1px solid var(--line);
+    text-align:center;
+  }
+  .stat-pill .pct{ font-family:'Amiri', serif; font-weight:900; font-size:17px; }
+  .stat-pill .lbl{ font-size:10.5px; color:var(--ink-soft); margin-top:1px; }
+  .stat-pill.good{ background:var(--sage-bg); border-color:#cfe0d3; }
+  .stat-pill.good .pct{ color:var(--sage); }
+  .stat-pill.mid{ background:var(--gold-soft); border-color:#dcc7a0; }
+  .stat-pill.mid .pct{ color:#8a6a3a; }
+  .stat-pill.bad{ background:var(--brick-bg); border-color:#e3c3ba; }
+  .stat-pill.bad .pct{ color:var(--brick); }
+  .stat-pill.none{ opacity:.5; }
+
+  /* ---------- History ---------- */
+  .hist-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 4px; border-bottom:1px solid var(--line); cursor:pointer;
+  }
+  .hist-item:last-child{ border-bottom:none; }
+  .hist-item:hover{ background:var(--sage-bg); border-radius:10px; }
+  .hist-meta{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .stat{
+    background:var(--bg-raised); border:1px solid var(--line); border-radius:14px;
+    padding:14px; text-align:center;
+  }
+  .stat .num{ font-size:22px; font-weight:900; color:var(--gold); font-family:'Amiri', serif; }
+  .stat .lbl{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+
+  .unpaid-list{ display:flex; flex-direction:column; gap:6px; }
+  .unpaid-list .u-item{ display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; border-bottom:1px dashed var(--line); }
+
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(28,43,38,0.45);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:16px;
+  }
+  .modal-bg.open{ display:flex; }
+  .modal{
+    background:#fff; border-radius:16px; padding:20px; max-width:420px; width:100%;
+    max-height:85vh; overflow-y:auto;
+  }
+  .modal h3{ margin-bottom:12px; }
+  .modal-close{ display:flex; justify-content:flex-end; margin-top:14px; }
+
+  @media (max-width:480px){
+    .stat-grid{ grid-template-columns:repeat(3,1fr); }
+    .tap{ width:34px; height:34px; font-size:14px; }
+    header{ padding:12px 14px; }
+    .brand{ font-size:17px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🕌 متابعة الحلقة</div>
+  <nav id="nav">
+    <button data-tab="today" class="active">اليوم</button>
+    <button data-tab="students">الطلاب</button>
+    <button data-tab="history">السجل</button>
+  </nav>
+</header>
+
+<main>
+  <div id="tab-today"></div>
+  <div id="tab-students" style="display:none"></div>
+  <div id="tab-history" style="display:none"></div>
+</main>
+
+<div class="modal-bg" id="dayPickModal">
+  <div class="modal">
+    <h3>اختر يوم آخر</h3>
+    <p class="muted" style="margin-bottom:10px">لتسجيل حلقة فات موعدها أو حلقة قادمة</p>
+    <input type="date" id="dayPickInput">
+    <div class="modal-close">
+      <button class="btn secondary" id="dayPickCancel">إلغاء</button>
+      <button class="btn" id="dayPickGo" style="margin-inline-start:8px">فتح</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">تأكيد</h3>
+    <p class="muted" id="confirmMsg" style="margin-bottom:10px"></p>
+    <div class="modal-close">
+      <button class="btn secondary" id="confirmCancel">إلغاء</button>
+      <button class="btn danger" id="confirmOk" style="margin-inline-start:8px">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="stuEditModal">
+  <div class="modal">
+    <h3 id="stuEditTitle">بيانات الطالب</h3>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+      <div>
+        <label class="muted" style="display:block; margin-bottom:4px; font-size:12.5px;">السن</label>
+        <input type="text" id="editAge" inputmode="numeric" placeholder="مثال: ١٢">
+      </div>
+      <div>
+        <label class="muted" style="display:block; margin-bottom:4px; font-size:12.5px;">الجزء الحالي (١-٣٠)</label>
+        <input type="text" id="editJuz" inputmode="numeric" placeholder="مثال: ١٥">
+      </div>
+      <div>
+        <label class="muted" style="display:block; margin-bottom:4px; font-size:12.5px;">السورة الحالية</label>
+        <input type="text" id="editSurah" placeholder="مثال: سورة الكهف">
+      </div>
+      <div>
+        <label class="muted" style="display:block; margin-bottom:4px; font-size:12.5px;">رقم الهاتف (اختياري)</label>
+        <input type="tel" id="editPhone" placeholder="01xxxxxxxxx">
+      </div>
+    </div>
+    <div class="modal-close">
+      <button class="btn secondary" id="stuEditCancel">إلغاء</button>
+      <button class="btn" id="stuEditSave" style="margin-inline-start:8px">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// Storage — uses the browser's localStorage so data stays on this
+// computer/browser as long as you keep opening this same file.
+// =====================================================================
+const store = {
+  get(k, fallback){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+const TOPICS = ['قصة صحابي', 'سيرة نبوية', 'تفسير', 'فقه العبادات', 'أخرى'];
+
+function seed(){
+  return {
+    students: [],   // {id, name, note}
+    sessions: {}    // key = 'YYYY-MM-DD' -> {type:'tasmee3'|'lesson', topic, records:{studentId:{present,quality,paid}}}
+  };
+}
+
+let data = store.get('halaqa_data', null);
+if(!data){ data = seed(); store.set('halaqa_data', data); }
+
+// Migrate older sessions (quality:'perfect'/'mistakes') to the new numeric mistakes count.
+(function migrate(){
+  let changed = false;
+  Object.values(data.sessions||{}).forEach(sess=>{
+    Object.values(sess.records||{}).forEach(rec=>{
+      if(rec.mistakes===undefined){
+        if(rec.quality==='perfect') rec.mistakes = 0;
+        else if(rec.quality==='mistakes') rec.mistakes = 1;
+        else rec.mistakes = null;
+        changed = true;
+      }
+    });
+  });
+  if(changed) save();
+})();
+
+function save(){ store.set('halaqa_data', data); }
+function uid(){ return 's' + Math.random().toString(36).slice(2,9); }
+const EASTERN_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function ar(n){ return String(n).split('').map(c=> EASTERN_DIGITS[c] ?? c).join(''); }
+
+// =====================================================================
+// Date / day-type helpers
+// =====================================================================
+function fmtKey(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function sessionTypeFor(dateObj){
+  const wd = dateObj.getDay(); // 0 Sun ... 6 Sat
+  if(wd===2 || wd===6) return 'tasmee3'; // Tuesday, Saturday
+  if(wd===4) return 'lesson'; // Thursday
+  return null;
+}
+function dayNameAr(dateObj){
+  return ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dateObj.getDay()];
+}
+function fmtHuman(dateObj){
+  return dateObj.toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
+}
+
+let viewDate = new Date(); // the date currently shown on "today" tab
+viewDate.setHours(0,0,0,0);
+
+// =====================================================================
+// Tabs
+// =====================================================================
+document.getElementById('nav').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['today','students','history'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = (t===btn.dataset.tab) ? 'block' : 'none';
+  });
+  if(btn.dataset.tab==='students') renderStudents();
+  if(btn.dataset.tab==='history') renderHistory();
+});
+
+// =====================================================================
+// TODAY TAB
+// =====================================================================
+function ensureSession(dateObj){
+  const key = fmtKey(dateObj);
+  const type = sessionTypeFor(dateObj);
+  if(!type) return null;
+  if(!data.sessions[key]){
+    data.sessions[key] = { type, topic:'', records:{} };
+  }
+  return data.sessions[key];
+}
+
+function renderToday(){
+  const el = document.getElementById('tab-today');
+  const key = fmtKey(viewDate);
+  const type = sessionTypeFor(viewDate);
+  const todayKey = fmtKey(new Date());
+
+  let html = `
+    <div class="date-row">
+      <span class="day-badge">📅 ${dayNameAr(viewDate)} — ${fmtHuman(viewDate)}</span>
+      <div class="date-picker">
+        ${key!==todayKey ? `<button class="btn ghost" id="backToday">رجوع لليوم</button>` : ''}
+        <button class="btn secondary" id="openDayPick">فتح يوم آخر</button>
+      </div>
+    </div>
+  `;
+
+  // reminder banner: only if viewing an actual today that is a halaqa day and not logged
+  if(key===todayKey && type){
+    const sess = data.sessions[key];
+    const logged = sess && Object.keys(sess.records).length>0;
+    if(!logged){
+      html += `<div class="reminder" id="reminderBanner">🔔 اليوم ${type==='tasmee3'?'تسميع':'درس'} — لسه ما سجلتش الحلقة، سجّلها بسرعة من تحت.</div>`;
+    }
+  }
+
+  if(!type){
+    html += `<div class="card no-session">مفيش حلقة في ${dayNameAr(viewDate)}. الحلقات: الثلاثاء والسبت (تسميع)، والخميس (درس).</div>`;
+    el.innerHTML = html;
+    document.getElementById('openDayPick').onclick = ()=>openDayPicker();
+    if(document.getElementById('backToday')) document.getElementById('backToday').onclick = ()=>{ viewDate = new Date(); viewDate.setHours(0,0,0,0); renderToday(); };
+    return;
+  }
+
+  const sess = ensureSession(viewDate);
+
+  if(data.students.length===0){
+    html += `<div class="card no-session">مفيش طلاب مسجلين لسه. روح لتاب "الطلاب" وضيفهم الأول.</div>`;
+    el.innerHTML = html;
+    document.getElementById('openDayPick').onclick = ()=>openDayPicker();
+    if(document.getElementById('backToday')) document.getElementById('backToday').onclick = ()=>{ viewDate = new Date(); viewDate.setHours(0,0,0,0); renderToday(); };
+    return;
+  }
+
+  html += `<div class="card">`;
+
+  if(type==='lesson'){
+    html += `
+      <div class="roster-head"><h3 class="amiri">📖 موضوع اليوم</h3></div>
+      <div class="chip-row" id="topicChips">
+        ${TOPICS.map(t=>`<div class="chip ${sess.topic===t?'selected':''}" data-topic="${t}">${t}</div>`).join('')}
+      </div>
+      ${sess.topic==='أخرى' || (sess.topic && !TOPICS.includes(sess.topic)) ? `<input type="text" id="customTopic" placeholder="اكتب الموضوع..." value="${sess.topic==='أخرى'?'':escapeHtml(sess.topic)}" style="margin-top:6px">` : ''}
+    `;
+  } else {
+    html += `<div class="roster-head"><h3 class="amiri">🗓️ تسميع</h3><span class="progress-note" id="progressCount">${Object.values(sess.records).filter(r=>r.present).length}/${data.students.length} حاضر</span></div>`;
+  }
+
+  html += `<div class="roster">`;
+  data.students.forEach((stu, idx)=>{
+    if(!sess.records[stu.id]) sess.records[stu.id] = { present:null, mistakes:null, paid:null };
+    const rec = sess.records[stu.id];
+    html += `<div class="srow" data-stu="${stu.id}" style="animation-delay:${idx*35}ms">
+      <div class="name">${escapeHtml(stu.name)}</div>
+      ${tapHtml('present', rec, 'حضر/غاب')}`;
+    if(type==='tasmee3'){
+      html += tapHtml('quality', rec, 'عدد الأخطاء (اضغط للزيادة)');
+    }
+    html += tapHtml('paid', rec, 'دفع/لسه');
+    html += `</div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="legend">
+    <span><span class="dot" style="background:var(--sage)"></span> حضر / دفع</span>
+    <span><span class="dot" style="background:var(--brick)"></span> غاب</span>
+    ${type==='tasmee3'?'<span><span class="dot" style="background:#C9A227"></span> بدون أخطاء</span><span><span class="dot" style="background:var(--brick)"></span> عدد الأخطاء</span>':''}
+    <span><span class="dot" style="background:var(--brick-bg);border:1px solid #e3c3ba"></span> لسه ما دفعش</span>
+  </div>`;
+
+  html += `</div>`; // card
+
+  el.innerHTML = html;
+
+  // wire events
+  document.getElementById('openDayPick').onclick = ()=>openDayPicker();
+  if(document.getElementById('backToday')) document.getElementById('backToday').onclick = ()=>{ viewDate = new Date(); viewDate.setHours(0,0,0,0); renderToday(); };
+
+  if(type==='lesson'){
+    document.getElementById('topicChips').addEventListener('click', e=>{
+      const chip = e.target.closest('.chip');
+      if(!chip) return;
+      sess.topic = chip.dataset.topic;
+      save();
+      renderToday();
+    });
+    const custom = document.getElementById('customTopic');
+    if(custom){
+      custom.addEventListener('input', ()=>{ sess.topic = custom.value; save(); });
+    }
+  }
+
+  el.querySelectorAll('.srow').forEach(row=>{
+    const stuId = row.dataset.stu;
+    row.querySelectorAll('.tap').forEach(tapEl=>{
+      tapEl.addEventListener('click', ()=>{
+        try{
+          const action = tapEl.dataset.action;
+          // Self-heal: if this student's record is missing for any reason,
+          // create it instead of crashing.
+          if(!sess.records[stuId]) sess.records[stuId] = { present:null, mistakes:null, paid:null };
+          const rec = sess.records[stuId];
+          if(action==='present'){
+            rec.present = rec.present===true ? false : (rec.present===false ? null : true);
+            if(rec.present!==true){ rec.mistakes = null; }
+          } else if(action==='quality'){
+            if(rec.present!==true) return;
+            // cycles: unset → 0 (no mistakes) → 1 → 2 → 3 → back to unset
+            rec.mistakes = (rec.mistakes===null) ? 0 : (rec.mistakes>=3 ? null : rec.mistakes+1);
+          } else if(action==='paid'){
+            rec.paid = rec.paid===true ? false : (rec.paid===false ? null : true);
+          }
+          save();
+          // Only the tap that was actually clicked animates — its siblings
+          // update silently even if their state also changed as a side effect.
+          refreshRow(row, rec, tapEl);
+          const banner = document.getElementById('reminderBanner');
+          if(banner) banner.remove();
+          const counter = document.getElementById('progressCount');
+          if(counter) counter.textContent = `${Object.values(sess.records).filter(r=>r.present).length}/${data.students.length} حاضر`;
+        }catch(err){
+          console.error('Tap handler error, re-rendering to recover:', err);
+          renderToday();
+        }
+      });
+    });
+  });
+}
+
+// Builds one tap button's markup. kind: 'present' | 'quality' | 'paid'
+function tapHtml(kind, rec, title){
+  rec = rec || { present:null, mistakes:null, paid:null };
+  const v = tapVisual(kind, rec);
+  const extra = kind==='quality' ? ' qtap' : '';
+  const dim = (kind==='quality' && rec.present!==true) ? ' dim' : '';
+  return `<div class="tap${extra}${dim}${v.cls?' '+v.cls:''}" data-action="${kind}" title="${title}"><span class="tap-inner">${v.icon}</span></div>`;
+}
+function tapVisual(kind, rec){
+  rec = rec || { present:null, mistakes:null, paid:null };
+  if(kind==='present'){
+    return { cls: rec.present===true?'present':(rec.present===false?'absent':''), icon: rec.present===true?'✓':(rec.present===false?'✗':'?') };
+  }
+  if(kind==='quality'){
+    const m = rec.mistakes;
+    const cls = m===null ? '' : (m===0 ? 'perfect' : (m<=2 ? 'mistakes' : 'mistakes-hi'));
+    const icon = m===null ? '–' : (m===0 ? '✓' : ar(m));
+    return { cls, icon };
+  }
+  // paid
+  return { cls: rec.paid===true?'present':(rec.paid===false?'absent':''), icon: rec.paid===true?'✓':(rec.paid===false?'✗':'?') };
+}
+// Re-renders the tap buttons inside one row. Only `clickedEl` (the one the
+// person actually tapped) replays the icon-pop animation — siblings whose
+// state changes as a side effect (e.g. quality dimming when present flips
+// off) update instantly with no animation, so nothing else "bounces".
+function refreshRow(row, rec, clickedEl){
+  row.querySelectorAll('.tap').forEach(tapEl=>{
+    const kind = tapEl.dataset.action;
+    const v = tapVisual(kind, rec);
+    const dim = (kind==='quality' && rec.present!==true) ? ' dim' : '';
+    tapEl.className = 'tap' + (kind==='quality' ? ' qtap' : '') + dim + (v.cls ? ' '+v.cls : '');
+    const inner = tapEl.querySelector('.tap-inner');
+    inner.textContent = v.icon;
+    if(tapEl === clickedEl){
+      inner.classList.remove('pop');
+      void inner.offsetWidth; // restart the animation
+      inner.classList.add('pop');
+    }
+  });
+}
+
+function openDayPicker(){
+  document.getElementById('dayPickInput').value = fmtKey(viewDate);
+  document.getElementById('dayPickModal').classList.add('open');
+}
+document.getElementById('dayPickCancel').onclick = ()=> document.getElementById('dayPickModal').classList.remove('open');
+document.getElementById('dayPickGo').onclick = ()=>{
+  const v = document.getElementById('dayPickInput').value;
+  if(v){
+    const [y,m,d] = v.split('-').map(Number);
+    viewDate = new Date(y, m-1, d);
+    renderToday();
+  }
+  document.getElementById('dayPickModal').classList.remove('open');
+};
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Custom confirm dialog — native confirm()/alert() are blocked inside the
+// sandboxed artifact preview, so we roll our own instead of using window.confirm.
+let _confirmCb = null;
+function showConfirm(message, onConfirm, title){
+  document.getElementById('confirmTitle').textContent = title || 'تأكيد';
+  document.getElementById('confirmMsg').textContent = message;
+  _confirmCb = onConfirm;
+  document.getElementById('confirmModal').classList.add('open');
+}
+document.getElementById('confirmCancel').onclick = ()=>{
+  document.getElementById('confirmModal').classList.remove('open');
+  _confirmCb = null;
+};
+document.getElementById('confirmOk').onclick = ()=>{
+  document.getElementById('confirmModal').classList.remove('open');
+  if(_confirmCb) _confirmCb();
+  _confirmCb = null;
+};
+
+// =====================================================================
+// STUDENTS TAB
+// =====================================================================
+// Compute a student's track record across all logged sessions.
+function computeStudentStats(stuId){
+  let attended=0, heldFor=0;      // attendance
+  let perfect=0, totalMistakes=0, recited=0; // recitation quality (tasmee3 days only, when present)
+  let paid=0, unpaid=0;           // payment (any day marked, when present)
+  const mistakeSeries = [];       // chronological mistake counts, for trend
+
+  const keys = Object.keys(data.sessions).sort(); // 'YYYY-MM-DD' sorts chronologically
+  keys.forEach(k=>{
+    const sess = data.sessions[k];
+    const rec = sess.records[stuId];
+    if(!rec) return;
+    if(rec.present===true || rec.present===false) heldFor++;
+    if(rec.present===true){
+      attended++;
+      if(sess.type==='tasmee3' && rec.mistakes!==null && rec.mistakes!==undefined){
+        recited++;
+        totalMistakes += rec.mistakes;
+        if(rec.mistakes===0) perfect++;
+        mistakeSeries.push(rec.mistakes);
+      }
+      if(rec.paid===true) paid++;
+      if(rec.paid===false) unpaid++;
+    }
+  });
+
+  // Trend: compare the older half of recorded tasmee3 sessions to the more
+  // recent half, so you can see whether he's actually improving over time.
+  let trend = null;
+  if(mistakeSeries.length>=4){
+    const mid = Math.floor(mistakeSeries.length/2);
+    const older = mistakeSeries.slice(0, mid);
+    const recent = mistakeSeries.slice(mid);
+    const avg = arr => arr.reduce((a,b)=>a+b,0)/arr.length;
+    const diff = avg(recent) - avg(older);
+    trend = diff<=-0.4 ? 'up' : (diff>=0.4 ? 'down' : 'flat');
+  }
+
+  return {
+    attendancePct: heldFor ? Math.round(100*attended/heldFor) : null,
+    qualityPct: recited ? Math.round(100*perfect/recited) : null,
+    paymentPct: (paid+unpaid) ? Math.round(100*paid/(paid+unpaid)) : null,
+    avgMistakes: recited ? Math.round((totalMistakes/recited)*10)/10 : null,
+    trend,
+    heldFor, recited, paidCount:paid, unpaidCount:unpaid
+  };
+}
+function pctClass(pct){
+  if(pct===null) return 'none';
+  if(pct>=80) return 'good';
+  if(pct>=50) return 'mid';
+  return 'bad';
+}
+function pctLabel(pct){ return pct===null ? '—' : pct+'%'; }
+
+function renderStudents(){
+  const el = document.getElementById('tab-students');
+  el.innerHTML = `
+    <div class="card">
+      <div class="roster-head">
+        <h3 class="amiri">إضافة طالب</h3>
+        <button class="btn ghost" id="toggleBulk" style="font-size:12.5px; padding:6px 12px;">إضافة عدة أسماء دفعة واحدة</button>
+      </div>
+      <div id="singleAddRow">
+        <div class="add-row">
+          <input type="text" id="newStuName" placeholder="اسم الطالب">
+          <input type="text" id="newStuAge" inputmode="numeric" placeholder="السن" style="max-width:90px;">
+        </div>
+        <div class="add-row" style="margin-top:8px;">
+          <input type="text" id="newStuJuz" inputmode="numeric" placeholder="الجزء الحالي (اختياري)">
+          <input type="text" id="newStuSurah" placeholder="السورة الحالية (اختياري)">
+        </div>
+        <div class="add-row" style="margin-top:8px;">
+          <input type="tel" id="newStuPhone" placeholder="رقم الهاتف (اختياري)">
+          <button class="btn" id="addStuBtn">إضافة</button>
+        </div>
+      </div>
+      <div id="bulkAddRow" style="display:none; margin-bottom:14px;">
+        <p class="muted" style="margin-bottom:6px;">اسم في كل سطر — أو لو عايز تضيف السن والجزء والسورة والتليفون كمان، اكتبهم بفاصلة: <span style="font-weight:700">الاسم, السن, الجزء, السورة, الهاتف</span></p>
+        <textarea id="bulkNames" rows="6" placeholder="أحمد
+محمد, ١٢, ١٥, سورة الكهف, 01011111111
+يوسف, ١٠, ٨"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+          <span class="muted" id="bulkMsg"></span>
+          <div>
+            <button class="btn ghost" id="cancelBulk">إلغاء</button>
+            <button class="btn" id="addBulkBtn" style="margin-inline-start:8px">إضافة الكل</button>
+          </div>
+        </div>
+      </div>
+      <div class="stu-list" id="stuList"></div>
+      ${data.students.length===0?'<p class="muted">لسه مفيش طلاب. اكتب الاسم فوق واضغط إضافة — هيتسجل مرة واحدة ويتكرر في كل الأيام.</p>':''}
+    </div>
+  `;
+  const list = document.getElementById('stuList');
+  data.students.forEach((stu, idx)=>{
+    const s = computeStudentStats(stu.id);
+    const row = document.createElement('div');
+    row.className='stu-item';
+    row.style.animationDelay = (idx*45)+'ms';
+    const infoLine = [
+      stu.age ? `🎂 ${escapeHtml(stu.age)} سنة` : '',
+      stu.juz ? `📖 جزء ${escapeHtml(stu.juz)}` : '',
+      stu.surah ? escapeHtml(stu.surah) : '',
+      stu.phone ? `📞 ${escapeHtml(stu.phone)}` : ''
+    ].filter(Boolean).join(' · ');
+    row.innerHTML = `
+      <div class="stu-top">
+        <input type="text" value="${escapeHtml(stu.name)}" data-id="${stu.id}">
+        <button class="btn ghost" data-edit="${stu.id}" title="بيانات الطالب">✎</button>
+        <button class="btn danger" data-del="${stu.id}">حذف</button>
+      </div>
+      ${infoLine ? `<div class="muted" style="font-size:12px; margin:2px 4px 0;">${infoLine}</div>` : ''}
+      <div class="stat-row">
+        <div class="stat-pill ${pctClass(s.attendancePct)}">
+          <div class="pct">${pctLabel(s.attendancePct)}</div>
+          <div class="lbl">مواظبة</div>
+        </div>
+        <div class="stat-pill ${pctClass(s.qualityPct)}">
+          <div class="pct">${pctLabel(s.qualityPct)}</div>
+          <div class="lbl">إتقان الحفظ${s.avgMistakes!==null?` <span style="opacity:.75">· ${ar(s.avgMistakes)} خطأ/حلقة</span>`:''}</div>
+        </div>
+        <div class="stat-pill ${pctClass(s.paymentPct)}">
+          <div class="pct">${pctLabel(s.paymentPct)}</div>
+          <div class="lbl">التزام الدفع</div>
+        </div>
+      </div>
+      ${trendBadge(s.trend)}
+    `;
+    list.appendChild(row);
+  });
+
+  function readStudentFields(){
+    return {
+      age: document.getElementById('newStuAge').value.trim(),
+      juz: document.getElementById('newStuJuz').value.trim(),
+      surah: document.getElementById('newStuSurah').value.trim(),
+      phone: document.getElementById('newStuPhone').value.trim()
+    };
+  }
+  document.getElementById('addStuBtn').onclick = ()=>{
+    const inp = document.getElementById('newStuName');
+    const name = inp.value.trim();
+    if(!name) return;
+    const extra = readStudentFields();
+    data.students.push({ id: uid(), name, ...extra });
+    save();
+    inp.value=''; document.getElementById('newStuAge').value=''; document.getElementById('newStuJuz').value=''; document.getElementById('newStuSurah').value=''; document.getElementById('newStuPhone').value='';
+    renderStudents();
+  };
+  document.getElementById('newStuName').addEventListener('keydown', e=>{
+    if(e.key==='Enter') document.getElementById('addStuBtn').click();
+  });
+
+  document.getElementById('toggleBulk').onclick = ()=>{
+    document.getElementById('singleAddRow').style.display='none';
+    document.getElementById('bulkAddRow').style.display='block';
+    document.getElementById('toggleBulk').style.display='none';
+    document.getElementById('bulkNames').focus();
+  };
+  document.getElementById('cancelBulk').onclick = ()=>{
+    document.getElementById('singleAddRow').style.display='block';
+    document.getElementById('bulkAddRow').style.display='none';
+    document.getElementById('toggleBulk').style.display='inline-block';
+    document.getElementById('bulkNames').value='';
+  };
+  document.getElementById('addBulkBtn').onclick = ()=>{
+    const raw = document.getElementById('bulkNames').value;
+    const lines = raw.split(/\n/).map(l=>l.trim()).filter(Boolean);
+    const existing = new Set(data.students.map(s=>s.name.trim()));
+    let added = 0;
+    lines.forEach(line=>{
+      const parts = line.split(',').map(p=>p.trim());
+      const name = parts[0];
+      if(!name || existing.has(name)) return;
+      data.students.push({ id: uid(), name, age: parts[1]||'', juz: parts[2]||'', surah: parts[3]||'', phone: parts[4]||'' });
+      existing.add(name);
+      added++;
+    });
+    save();
+    renderStudents();
+    const msg = document.getElementById('bulkMsg');
+    if(msg) msg.textContent = added>0 ? `اتضاف ${ar(added)} طالب ✓` : 'مفيش أسماء جديدة — تأكد إنك كتبت اسم في كل سطر';
+  };
+  list.querySelectorAll('input[data-id]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const stu = data.students.find(s=>s.id===inp.dataset.id);
+      if(stu){ stu.name = inp.value.trim() || stu.name; save(); }
+    });
+  });
+  list.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openStudentEdit(btn.dataset.edit));
+  });
+  list.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.del;
+      const stu = data.students.find(s=>s.id===id);
+      showConfirm(`هيتشال "${stu?stu.name:''}" من كل السجلات القديمة كمان. متأكد؟`, ()=>{
+        data.students = data.students.filter(s=>s.id!==id);
+        Object.values(data.sessions).forEach(s=>{ delete s.records[id]; });
+        save();
+        renderStudents();
+      }, 'حذف الطالب؟');
+    });
+  });
+}
+
+function trendBadge(trend){
+  if(!trend) return '';
+  const map = {
+    up:   { icon:'↗', text:'في تحسن', cls:'good' },
+    flat: { icon:'→', text:'مستقر', cls:'mid' },
+    down: { icon:'↘', text:'محتاج متابعة', cls:'bad' }
+  };
+  const t = map[trend];
+  return `<div class="stat-pill ${t.cls}" style="margin-top:8px; text-align:center;">
+    <span style="font-size:15px; font-weight:900;">${t.icon}</span>
+    <span style="font-size:12px; font-weight:700; margin-inline-start:4px;">${t.text} خلال آخر الحلقات</span>
+  </div>`;
+}
+
+let _editingStuId = null;
+function openStudentEdit(id){
+  const stu = data.students.find(s=>s.id===id);
+  if(!stu) return;
+  _editingStuId = id;
+  document.getElementById('stuEditTitle').textContent = 'بيانات: ' + stu.name;
+  document.getElementById('editAge').value = stu.age || '';
+  document.getElementById('editJuz').value = stu.juz || '';
+  document.getElementById('editSurah').value = stu.surah || '';
+  document.getElementById('editPhone').value = stu.phone || '';
+  document.getElementById('stuEditModal').classList.add('open');
+}
+document.getElementById('stuEditCancel').onclick = ()=>{
+  document.getElementById('stuEditModal').classList.remove('open');
+  _editingStuId = null;
+};
+document.getElementById('stuEditSave').onclick = ()=>{
+  const stu = data.students.find(s=>s.id===_editingStuId);
+  if(stu){
+    stu.age = document.getElementById('editAge').value.trim();
+    stu.juz = document.getElementById('editJuz').value.trim();
+    stu.surah = document.getElementById('editSurah').value.trim();
+    stu.phone = document.getElementById('editPhone').value.trim();
+    save();
+    renderStudents();
+  }
+  document.getElementById('stuEditModal').classList.remove('open');
+  _editingStuId = null;
+};
+
+// =====================================================================
+// HISTORY TAB
+// =====================================================================
+function renderHistory(){
+  const el = document.getElementById('tab-history');
+  const keys = Object.keys(data.sessions).sort().reverse();
+
+  // stats
+  let totalPresent=0, totalPossible=0, perfectCount=0, mistakeCount=0;
+  const unpaidByStudent = {};
+  keys.forEach(k=>{
+    const sess = data.sessions[k];
+    Object.entries(sess.records).forEach(([stuId, rec])=>{
+      if(rec.present===true){ totalPresent++; if(rec.mistakes===0) perfectCount++; if(rec.mistakes>0) mistakeCount++; }
+      if(rec.present!==null) totalPossible++;
+      if(rec.paid===false){
+        const stu = data.students.find(s=>s.id===stuId);
+        if(stu) unpaidByStudent[stu.name] = (unpaidByStudent[stu.name]||0) + 1;
+      }
+    });
+  });
+  const attendPct = totalPossible ? Math.round(100*totalPresent/totalPossible) : 0;
+
+  let html = `
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${keys.length}</div><div class="lbl">حلقة مسجّلة</div></div>
+      <div class="stat"><div class="num">${attendPct}%</div><div class="lbl">نسبة الحضور</div></div>
+      <div class="stat"><div class="num">${perfectCount}</div><div class="lbl">تسميع ممتاز</div></div>
+    </div>
+  `;
+
+  const unpaidEntries = Object.entries(unpaidByStudent);
+  if(unpaidEntries.length){
+    html += `<div class="card">
+      <div class="roster-head"><h3 class="amiri">💰 لسه ما دفعوش</h3></div>
+      <div class="unpaid-list">
+        ${unpaidEntries.map(([name,count])=>`<div class="u-item"><span>${escapeHtml(name)}</span><span class="muted">${count} مرة</span></div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  html += `<div class="card">
+    <div class="roster-head"><h3 class="amiri">سجل الحلقات</h3></div>
+    ${keys.length===0?'<p class="muted">لسه مفيش حلقات مسجّلة.</p>':''}
+    <div id="histList"></div>
+  </div>`;
+
+  el.innerHTML = html;
+
+  const list = document.getElementById('histList');
+  if(list){
+    keys.forEach(k=>{
+      const sess = data.sessions[k];
+      const [y,m,d] = k.split('-').map(Number);
+      const dObj = new Date(y,m-1,d);
+      const present = Object.values(sess.records).filter(r=>r.present===true).length;
+      const total = data.students.length;
+      let metaExtra = '';
+      if(sess.type==='lesson'){
+        metaExtra = sess.topic ? ` · الموضوع: ${escapeHtml(sess.topic)}` : ' · بدون موضوع مسجّل';
+      } else {
+        const perfect = Object.values(sess.records).filter(r=>r.mistakes===0).length;
+        const mistakes = Object.values(sess.records).reduce((sum,r)=> sum + (r.mistakes>0 ? r.mistakes : 0), 0);
+        metaExtra = ` · ⭐${perfect} ⚠${mistakes}`;
+      }
+      const item = document.createElement('div');
+      item.className='hist-item';
+      item.innerHTML = `
+        <div>
+          <div><strong>${dayNameAr(dObj)}</strong> — ${fmtHuman(dObj)} ${sess.type==='lesson'?'(درس)':'(تسميع)'}</div>
+          <div class="hist-meta">حضور ${present}/${total}${metaExtra}</div>
+        </div>
+        <div style="font-size:18px">›</div>
+      `;
+      item.onclick = ()=>{
+        viewDate = dObj;
+        document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));
+        document.querySelector('#nav button[data-tab="today"]').classList.add('active');
+        document.getElementById('tab-today').style.display='block';
+        document.getElementById('tab-students').style.display='none';
+        document.getElementById('tab-history').style.display='none';
+        renderToday();
+      };
+      list.appendChild(item);
+    });
+  }
+}
+
+// =====================================================================
+// Init
+// =====================================================================
+renderToday();
+
+// Register service worker so the app is installable and works offline.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(err=>{
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
